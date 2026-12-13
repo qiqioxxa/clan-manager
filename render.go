@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"strings"
 
 	"github.com/jedib0t/go-pretty/v6/table"
 	"github.com/jedib0t/go-pretty/v6/text"
@@ -32,7 +33,7 @@ var rosterFormatters = map[RosterView]RosterFormatter{
 		GenerateRow: func(id int, p Player) table.Row {
 			return table.Row{
 				id,
-				p.Name,
+				lockAndSanitize(p.Name),
 				p.TownHall,
 				p.HeroSum,
 				p.EquipmentSum,
@@ -58,7 +59,7 @@ var rosterFormatters = map[RosterView]RosterFormatter{
 		GenerateRow: func(id int, p Player) table.Row {
 			return table.Row{
 				id,
-				p.Name,
+				lockAndSanitize(p.Name),
 				p.TownHall,
 				p.HeroSum,
 				p.EquipmentSum,
@@ -81,7 +82,7 @@ var rosterFormatters = map[RosterView]RosterFormatter{
 		GenerateRow: func(id int, p Player) table.Row {
 			return table.Row{
 				id,
-				p.Name,
+				lockAndSanitize(p.Name),
 				p.TownHall,
 				p.WarStars,
 				p.WarLeagueStars,
@@ -142,7 +143,7 @@ func RenderCWLGroup(clans []ScoredCWLClan) {
 		}
 		t.AppendRow(table.Row{
 			clan.Rank,
-			clan.Name,
+			lockAndSanitize(clan.Name),
 			clan.Stars + clan.WinStars,
 			clan.Attacks,
 			fmt.Sprintf("%.2f", avgStars),
@@ -171,32 +172,31 @@ func RenderCWLLayout(clans []WarClanLayout, day int, ownTag, enemyTag string) {
 		"16",
 		"17",
 		"18",
+		"19",
 		"Sum",
+		"Tag",
+	})
+	t.SetColumnConfigs([]table.ColumnConfig{
+		{Name: "Tag", Hidden: true},
 	})
 
 	for _, clan := range clans {
 		row := make(table.Row, 0, len(clan.THs)+2)
-		row = append(row, clan.Name)
+		row = append(row, lockAndSanitize(clan.Name))
 		for _, count := range clan.THs {
 			row = append(row, count)
 		}
-		row = append(row, clan.THSum)
-
+		row = append(row, clan.THSum, clan.Tag)
 		t.AppendRow(row)
 	}
 
-	tagByName := make(map[string]string, len(clans))
-	for _, clan := range clans {
-		tagByName[clan.Name] = clan.Tag
-	}
-
 	t.SetRowPainter(func(row table.Row) text.Colors {
-		clanName, ok := row[0].(string)
+		tag, ok := row[len(row)-1].(string)
 		if !ok {
 			return nil
 		}
 
-		switch tagByName[clanName] {
+		switch tag {
 		case ownTag:
 			return text.Colors{text.BgGreen, text.Bold}
 		case enemyTag:
@@ -207,4 +207,9 @@ func RenderCWLLayout(clans []WarClanLayout, day int, ownTag, enemyTag string) {
 	})
 
 	t.Render()
+}
+
+func lockAndSanitize(name string) string {
+	sanitized := strings.ReplaceAll(name, "\ufe0f", "")
+	return "\u200e" + sanitized + "\u200e"
 }

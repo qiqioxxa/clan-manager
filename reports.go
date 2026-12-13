@@ -128,18 +128,18 @@ func RunCWLLayoutReport(client *CoCClient, cfg CWLLayoutConfig) error {
 				enemyTag = war.Clan.Tag
 			}
 
-			clanTHs := make([]int, 9)
-			oppTHs := make([]int, 9)
+			clanTHs := make([]int, 10)
+			oppTHs := make([]int, 10)
 			clanTHSum := 0
 			oppTHSum := 0
 
 			for _, member := range war.Clan.Members {
-				th := min(18, max(10, member.TownHall))
+				th := min(19, max(10, member.TownHall))
 				clanTHs[th-10]++
 				clanTHSum += th
 			}
 			for _, member := range war.Opponent.Members {
-				th := min(18, max(10, member.TownHall))
+				th := min(19, max(10, member.TownHall))
 				oppTHs[th-10]++
 				oppTHSum += th
 			}
