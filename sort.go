@@ -66,7 +66,7 @@ func SortClans(clans []ScoredCWLClan, sortColumn SortColumn, reversed bool) {
 			fallthrough
 		default:
 			if a.Stars != b.Stars {
-				result = cmp.Compare(b.Stars, a.Stars)
+				result = cmp.Compare(b.Stars+b.WinStars, a.Stars+a.WinStars)
 			} else {
 				result = cmp.Compare(b.Score, a.Score)
 			}
